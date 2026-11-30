@@ -5,7 +5,7 @@ nav: games
 description: "Learn economics by playing. Interactive games that teach real concepts through experience."
 ---
 
-<section class="intro" style="display:block; text-align:center; max-width:640px; margin:0 auto 2.5rem;">
+<section style="text-align:center; max-width:640px; margin:0 auto 2.5rem;">
   <h1 style="font-size:1.8rem; margin-bottom:0.5rem;">Games</h1>
   <p style="color:var(--text-secondary, #666); font-size:1.05rem;">Learn economics by playing. Each game teaches a real concept through experience â no textbook needed.</p>
 </section>
