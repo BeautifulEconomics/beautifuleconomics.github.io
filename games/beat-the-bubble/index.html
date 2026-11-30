@@ -1,0 +1,2479 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Beat the Bubble — Beautiful Economics</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE RESET (Zero external dependencies, offline-ready)
+       ========================================================================== */
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #162032;
+      --bg-elevated: #1e293b;
+      --border-subtle: #283548;
+      --border-strong: #3b4d66;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bright: #fb7185;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       APP SHELL & HEADER
+       ========================================================================== */
+    .app-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .iitk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+      background: #253349;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .ctrl-btn.warn-active {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber-bright);
+    }
+
+    /* ==========================================================================
+       LIVE METRICS BAR
+       ========================================================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 1.35fr 1fr 1.1fr;
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Timer states */
+    .timer-card {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(145deg, #162032, #0f1b2e);
+    }
+
+    .timer-value {
+      color: var(--accent-blue);
+      font-size: 1.65rem;
+    }
+
+    .timer-card.timer-warn {
+      border-color: var(--amber);
+      background: linear-gradient(145deg, #251d10, #162032);
+    }
+    .timer-card.timer-warn .timer-value {
+      color: var(--amber-bright);
+    }
+
+    .timer-card.timer-danger {
+      border-color: var(--red);
+      background: linear-gradient(145deg, #2d121c, #162032);
+      animation: pulseBorder 0.9s infinite alternate;
+    }
+    .timer-card.timer-danger .timer-value {
+      color: var(--red-bright);
+    }
+
+    @keyframes pulseBorder {
+      from { box-shadow: 0 0 0 rgba(244, 63, 94, 0.0); }
+      to { box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+    }
+
+    .text-green { color: var(--green-bright) !important; }
+    .text-red { color: var(--red-bright) !important; }
+    .text-amber { color: var(--amber-bright) !important; }
+
+    /* ==========================================================================
+       MAIN WORKSPACE (Chart + Controls on Left, News + Leaderboard on Right)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.95fr) minmax(300px, 0.95fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Breaking News Banner */
+    .breaking-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 50px;
+      transition: all 0.25s ease;
+    }
+
+    .breaking-banner.bullish {
+      border-left-color: var(--green);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), var(--bg-card) 55%);
+    }
+
+    .breaking-banner.bearish {
+      border-left-color: var(--red);
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), var(--bg-card) 55%);
+    }
+
+    .breaking-banner.shock {
+      border-left-color: var(--amber);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), var(--bg-card) 55%);
+    }
+
+    .breaking-banner.flash {
+      animation: bannerFlash 0.6s ease;
+    }
+
+    @keyframes bannerFlash {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.012); filter: brightness(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    .news-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-info { background: rgba(56, 189, 248, 0.18); color: var(--accent-blue); }
+    .pill-bullish { background: var(--green-bg); color: var(--green-bright); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-bearish { background: var(--red-bg); color: var(--red-bright); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .pill-shock { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .breaking-text {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    /* Chart Container */
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      flex: 1;
+      min-height: 310px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ticker-info {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-symbol {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .scenario-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 250px;
+    }
+
+    canvas#priceChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Start Round Overlay inside Chart */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.84);
+      backdrop-filter: blur(4px);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+      transition: opacity 0.2s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-overlay h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .start-overlay p {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 460px;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary-hero {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 32px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.48);
+    }
+
+    .btn-primary-hero:active {
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       TRADING CONTROLS DECK
+       ========================================================================== */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .trade-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trade-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .trade-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+      min-height: 58px;
+    }
+
+    .trade-btn span.sub-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .trade-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .trade-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
+
+    .btn-buy {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-buy:hover:not(:disabled) { filter: brightness(1.12); }
+
+    .btn-sell {
+      background: linear-gradient(180deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+    }
+    .btn-sell:hover:not(:disabled) { filter: brightness(1.12); }
+
+    .shortcut-bar {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: NEWS FEED & LEADERBOARD PREVIEW
+       ========================================================================== */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .news-feed-card {
+      flex: 1.35;
+      min-height: 220px;
+      max-height: 350px;
+    }
+
+    .news-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .news-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .news-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    .news-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .news-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .news-day {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .news-headline {
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Mini Leaderboard */
+    .leaderboard-card {
+      flex: 1;
+      min-height: 185px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .lb-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lb-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(40, 53, 72, 0.55);
+      color: var(--text-secondary);
+    }
+
+    .lb-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .lb-rank {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--accent-blue);
+      width: 28px;
+    }
+
+    .lb-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .lb-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 18px 8px;
+    }
+
+    .tiny-link-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tiny-link-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tiny-link-btn.confirm-danger {
+      background: var(--red-bg);
+      color: var(--red-bright);
+      border-color: var(--red);
+    }
+
+    /* ==========================================================================
+       POST-GAME SUMMARY & ECONOMICS DEBRIEF MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transform: translateY(10px);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .summary-stat.highlight {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .summary-stat .s-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .summary-stat .s-val {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .summary-stat .s-sub {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Comparison Bar */
+    .compare-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .compare-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .compare-label {
+      width: 115px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .compare-track {
+      flex: 1;
+      height: 12px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .compare-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .compare-num {
+      width: 82px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* Behavioral Diagnosis Card */
+    .diagnosis-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .diagnosis-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .diagnosis-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .diagnosis-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Save to Leaderboard Form */
+    .save-score-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 150px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn-save {
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-save:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (Tablets & Mobile)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .news-feed-card {
+        max-height: 240px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        padding: 8px 10px 16px;
+      }
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .metric-value {
+        font-size: 1.2rem;
+      }
+      .trade-rows {
+        grid-template-columns: 1fr;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">₹</div>
+        <div class="brand-title-wrap">
+          <h1>
+            Beat the Bubble
+            <span class="iitk-badge"><a href="/games/" style="color:inherit;text-decoration:none;">Beautiful Economics</a> • Games</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btnSpeed" class="ctrl-btn" title="Toggle simulation speed">⚡ 1x Speed</button>
+        <button id="btnPause" class="ctrl-btn" title="Pause or resume (Space)" disabled>⏸ Pause</button>
+        <button id="btnSMA" class="ctrl-btn active" title="Toggle 5-Day Moving Average line">📈 5D SMA: ON</button>
+        <button id="btnMute" class="ctrl-btn" title="Toggle sound effects">🔊 Sound: ON</button>
+        <button id="btnNewRound" class="ctrl-btn" title="Start a fresh scenario">↻ New Scenario</button>
+      </div>
+    </header>
+
+    <!-- ==================== LIVE METRICS STRIP ==================== -->
+    <section class="metrics-grid" aria-label="Live Market and Portfolio Metrics">
+      <div id="timerCard" class="metric-card timer-card">
+        <div class="metric-label">
+          <span>Time Left</span>
+          <span id="dayReadout">Day 0 / 60</span>
+        </div>
+        <div id="timerDisplay" class="metric-value timer-value">01:00</div>
+        <div class="metric-sub" id="phaseHint">Ready to trade</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Live Price</span>
+          <span id="stockCodeMini">NOVA-TECH</span>
+        </div>
+        <div id="priceDisplay" class="metric-value">₹100.00</div>
+        <div id="priceChangeDisplay" class="metric-sub">0.00% from start</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Total Portfolio</span>
+          <span>Net P/L</span>
+        </div>
+        <div id="portfolioDisplay" class="metric-value">₹10,000</div>
+        <div id="pnlDisplay" class="metric-sub">₹0 (0.0%)</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>Cash Balance</span></div>
+        <div id="cashDisplay" class="metric-value">₹10,000</div>
+        <div id="buyingPowerDisplay" class="metric-sub">Max buy: 100 sh</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>Shares Held</span></div>
+        <div id="sharesDisplay" class="metric-value">0</div>
+        <div id="avgPriceDisplay" class="metric-sub">Avg Buy: —</div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT COLUMN: Breaking News, Chart, Trade Buttons -->
+      <div class="left-col">
+        <div id="breakingBanner" class="breaking-banner">
+          <span id="breakingPill" class="news-pill pill-info">MARKET READY</span>
+          <div id="breakingText" class="breaking-text">
+            Press "Start 60s Round" to open the market. Watch the news closely — bubbles burst fast!
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="ticker-info">
+              <span id="tickerSymbol" class="ticker-symbol">NOVA-TECH</span>
+              <span id="scenarioTag" class="scenario-tag">Simulated 60-Day Market</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Price</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>5D SMA</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>Buy</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f43f5e;"></span>Sell</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="priceChart"></canvas>
+
+            <!-- Start Overlay -->
+            <div id="startOverlay" class="start-overlay">
+              <h2>Can You Beat the Bubble?</h2>
+              <p>
+                You start with <strong>₹10,000</strong> in cash. Trade through 60 simulated days in 60 seconds, react to breaking news, and see if you can outperform a simple <strong>Buy &amp; Hold</strong> strategy!
+              </p>
+              <button id="btnStartHero" class="btn-primary-hero">▶ Start 60s Round</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trade Buttons Deck -->
+        <div class="controls-card">
+          <div class="trade-rows">
+            <div class="trade-group">
+              <button id="btnBuy1" class="trade-btn btn-buy" disabled>
+                <span>BUY 1</span>
+                <span class="sub-hint" id="hintBuy1">₹100</span>
+              </button>
+              <button id="btnBuy5" class="trade-btn btn-buy" disabled>
+                <span>BUY 5</span>
+                <span class="sub-hint" id="hintBuy5">₹500</span>
+              </button>
+              <button id="btnBuyMax" class="trade-btn btn-buy" disabled>
+                <span>BUY MAX</span>
+                <span class="sub-hint" id="hintBuyMax">100 sh</span>
+              </button>
+            </div>
+
+            <div class="trade-group">
+              <button id="btnSell1" class="trade-btn btn-sell" disabled>
+                <span>SELL 1</span>
+                <span class="sub-hint" id="hintSell1">₹100</span>
+              </button>
+              <button id="btnSell5" class="trade-btn btn-sell" disabled>
+                <span>SELL 5</span>
+                <span class="sub-hint" id="hintSell5">₹500</span>
+              </button>
+              <button id="btnSellAll" class="trade-btn btn-sell" disabled>
+                <span>SELL ALL</span>
+                <span class="sub-hint" id="hintSellAll">0 sh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="shortcut-bar">
+            <div>
+              Shortcuts: <span class="kbd">B</span> Buy 1 &nbsp; <span class="kbd">S</span> Sell 1 &nbsp; <span class="kbd">Space</span> Pause/Resume
+            </div>
+            <div id="tradeCountLabel">Trades executed: 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: News Feed & Local Leaderboard -->
+      <aside class="right-col">
+        <div class="panel-card news-feed-card">
+          <div class="panel-title">
+            <span>📰 Live Market News Feed</span>
+            <span id="newsCount" style="color: var(--accent-blue); font-family: var(--font-mono);">0 alerts</span>
+          </div>
+          <div id="newsList" class="news-list">
+            <div class="lb-empty">Breaking news headlines will appear here once the market opens.</div>
+          </div>
+        </div>
+
+        <div class="panel-card leaderboard-card">
+          <div class="panel-title">
+            <span>🏆 Stall Leaderboard (Today)</span>
+            <button id="btnResetLB" class="tiny-link-btn" title="Clear local leaderboard">Reset</button>
+          </div>
+          <div id="leaderboardContainer" style="overflow-y:auto; flex:1;"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== END-OF-ROUND DEBRIEF MODAL ==================== -->
+  <div id="summaryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Market Closed — Round Complete!</h2>
+          <div id="modalSubtitle" class="modal-subtitle">Scenario: NOVA-TECH • AI Hype Bubble</div>
+        </div>
+        <span id="modalVerdictPill" class="news-pill pill-bullish">BEAT BENCHMARK</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-stat highlight">
+          <div class="s-label">Your Final Net Worth</div>
+          <div id="sumPlayerVal" class="s-val">₹10,000</div>
+          <div id="sumPlayerPnl" class="s-sub">+₹0 (0.0%)</div>
+        </div>
+        <div class="summary-stat">
+          <div class="s-label">Buy &amp; Hold Benchmark</div>
+          <div id="sumBenchVal" class="s-val">₹10,000</div>
+          <div id="sumBenchPnl" class="s-sub">+₹0 (0.0%)</div>
+        </div>
+      </div>
+
+      <div class="compare-box">
+        <div class="panel-title" style="margin-bottom:4px;">
+          <span>Active Trading vs. Passive Buy &amp; Hold</span>
+          <span id="sumDiffLabel" style="font-family:var(--font-mono);"></span>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">You</div>
+          <div class="compare-track"><div id="barPlayer" class="compare-fill" style="width:50%; background:var(--accent-blue);"></div></div>
+          <div id="barPlayerNum" class="compare-num">₹10,000</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">Buy &amp; Hold</div>
+          <div class="compare-track"><div id="barBench" class="compare-fill" style="width:50%; background:var(--amber);"></div></div>
+          <div id="barBenchNum" class="compare-num">₹10,000</div>
+        </div>
+      </div>
+
+      <div class="diagnosis-card">
+        <span id="diagBadge" class="diagnosis-badge">BEHAVIORAL ECONOMICS DIAGNOSIS</span>
+        <h3 id="diagTitle">Disciplined Contrarian</h3>
+        <p id="diagText"></p>
+        <p id="hindsightText" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(56,189,248,0.25);"></p>
+      </div>
+
+      <div class="save-score-row">
+        <input id="inputName" class="text-input" type="text" maxlength="22" placeholder="Nickname (optional, no full names)" />
+        <button id="btnSaveScore" class="btn-save">Save to Leaderboard</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnPlayAgain" class="btn-primary-hero" style="padding: 12px 24px; font-size: 0.98rem;">
+          ▶ Play Again (New Market Scenario)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       BEAT THE BUBBLE — IITK OPEN DAY EDITION
+       Self-contained Vanilla JS Simulation Engine, Canvas Chart, Audio & Debrief
+       ========================================================================== */
+    (function () {
+      "use strict";
+
+      // -------------------------
+      // CONFIGURATION CONSTANTS
+      // -------------------------
+      const STARTING_CASH = 10000;
+      const INITIAL_PRICE = 100;
+      const TOTAL_DAYS = 60;
+      const LB_STORAGE_KEY = "iitk_beat_the_bubble_lb_v2";
+
+      // -------------------------
+      // MARKET SCENARIO ARCHETYPES
+      // Each archetype creates a distinct, realistic bubble/crash/volatility arc
+      // -------------------------
+      const SCENARIOS = [
+        {
+          ticker: "NOVA-TECH",
+          name: "AI Hype Bubble",
+          bubble: true,
+          falseAlarm: { dayMin: 18, dayMax: 22, text: "Famous investor calls NOVA-TECH 'pure hype' and says the bubble will burst any day now." },
+          regimes: [
+            { start: 0,  end: 12, drift: 0.012, vol: 0.025, mom: 0.15 }, // Early optimism
+            { start: 13, end: 29, drift: 0.036, vol: 0.042, mom: 0.35 }, // Parabolic FOMO bubble
+            { start: 30, end: 37, drift: -0.008, vol: 0.055, mom: 0.10 }, // Jittery peak
+            { start: 38, end: 50, drift: -0.042, vol: 0.058, mom: 0.30 }, // Sharp crash
+            { start: 51, end: 60, drift: 0.014, vol: 0.040, mom: 0.15 }  // Partial dead-cat rebound
+          ],
+          events: [
+            { day: 7,  type: "BULLISH", shock: 0.07,  text: "Rumors leak: NOVA-TECH developing a breakthrough AI chip 5x faster than rivals." },
+            { day: 16, type: "BULLISH", shock: 0.11,  text: "Viral social media frenzy! Retail investors pile into NOVA-TECH nonstop." },
+            { day: 25, type: "BULLISH", shock: 0.08,  text: "Tech influencers declare 'this stock only goes up!' — trading volume hits record high." },
+            { day: 32, type: "SHOCK",   shock: -0.06, warning: true, text: "Senior economists warn NOVA-TECH valuation is 200x earnings — classic bubble signs." },
+            { day: 39, type: "BEARISH", shock: -0.15, text: "BREAKING: Product launch delayed by 12 months; institutional funds begin dumping shares!" },
+            { day: 46, type: "BEARISH", shock: -0.10, text: "Panic sell-off intensifies as margin calls trigger automatic liquidations." },
+            { day: 54, type: "BULLISH", shock: 0.08,  text: "Value buyers step in at discounted prices, sparking a late recovery rally." }
+          ]
+        },
+        {
+          ticker: "SOLARIX BIO",
+          name: "Green Energy Boom & Bust",
+          bubble: true,
+          falseAlarm: { dayMin: 20, dayMax: 23, text: "Economists warn green-energy stocks look overheated and due for a fall." },
+          regimes: [
+            { start: 0,  end: 10, drift: 0.006, vol: 0.022, mom: 0.10 },
+            { start: 11, end: 26, drift: 0.034, vol: 0.038, mom: 0.32 },
+            { start: 27, end: 35, drift: -0.030, vol: 0.050, mom: 0.25 },
+            { start: 36, end: 46, drift: -0.025, vol: 0.048, mom: 0.20 },
+            { start: 47, end: 60, drift: 0.028, vol: 0.036, mom: 0.22 }
+          ],
+          events: [
+            { day: 8,  type: "BULLISH", shock: 0.08,  text: "Government announces massive clean-energy subsidy favoring SOLARIX BIO." },
+            { day: 17, type: "BULLISH", shock: 0.10,  text: "Global funds rush into green-tech; SOLARIX BIO surges to new all-time highs!" },
+            { day: 27, type: "SHOCK",   shock: -0.12, text: "Central Bank hikes interest rates unexpectedly — borrowing costs spike for green projects." },
+            { day: 36, type: "BEARISH", shock: -0.11, text: "Supply chain bottleneck hits rare-earth materials; quarterly profits miss estimates." },
+            { day: 44, type: "BEARISH", shock: -0.06, text: "Analysts downgrade sector amid fears of an overheated green bubble." },
+            { day: 51, type: "BULLISH", shock: 0.11,  text: "Major export deal signed with European grid — strong institutional rebound!" }
+          ]
+        },
+        {
+          ticker: "APEX MOBILITY",
+          name: "EV Supply Shock & Rebound",
+          bubble: true,
+          falseAlarm: { dayMin: 17, dayMax: 20, text: "Short-seller report claims APEX MOBILITY shares are 'wildly overpriced'." },
+          regimes: [
+            { start: 0,  end: 11, drift: -0.015, vol: 0.030, mom: 0.15 }, // Early dip
+            { start: 12, end: 32, drift: 0.038, vol: 0.040, mom: 0.35 },  // Massive rally
+            { start: 33, end: 41, drift: 0.005, vol: 0.052, mom: 0.10 },  // Choppy top
+            { start: 42, end: 53, drift: -0.045, vol: 0.060, mom: 0.32 }, // Crash
+            { start: 54, end: 60, drift: 0.012, vol: 0.038, mom: 0.10 }
+          ],
+          events: [
+            { day: 5,  type: "BEARISH", shock: -0.08, text: "Battery lithium shortage slows APEX MOBILITY factory output." },
+            { day: 13, type: "BULLISH", shock: 0.12,  text: "Breakthrough! APEX unveils 1,000 km range solid-state EV battery prototype." },
+            { day: 23, type: "BULLISH", shock: 0.10,  text: "Pre-orders cross 500,000 units — retail FOMO drives frantic buying!" },
+            { day: 34, type: "SHOCK",   shock: -0.07, warning: true, text: "Independent lab questions battery charging claims; volatility surges." },
+            { day: 43, type: "BEARISH", shock: -0.16, text: "BREAKING: Safety recall announced on early EV batch — stock plunges!" },
+            { day: 52, type: "SHOCK",   shock: 0.07,  text: "CEO pledges full software fix within weeks; bargain hunters test the waters." }
+          ]
+        },
+        {
+          ticker: "QUANTUM GRID",
+          name: "Deep-Tech Rollercoaster",
+          bubble: true,
+          falseAlarm: { dayMin: 29, dayMax: 32, text: "Analysts warn QUANTUM GRID is in a bubble after its huge run." },
+          regimes: [
+            { start: 0,  end: 15, drift: 0.025, vol: 0.034, mom: 0.25 },
+            { start: 16, end: 24, drift: -0.028, vol: 0.048, mom: 0.22 }, // Mid-round shakeout
+            { start: 25, end: 40, drift: 0.035, vol: 0.044, mom: 0.32 },  // Second bigger bubble
+            { start: 41, end: 52, drift: -0.046, vol: 0.058, mom: 0.30 }, // Late burst
+            { start: 53, end: 60, drift: 0.018, vol: 0.035, mom: 0.12 }
+          ],
+          events: [
+            { day: 6,  type: "BULLISH", shock: 0.09,  text: "QUANTUM GRID wins national smart-power infrastructure contract." },
+            { day: 17, type: "BEARISH", shock: -0.11, text: "Competitor launches cheaper alternative — nervous traders take profits." },
+            { day: 26, type: "BULLISH", shock: 0.12,  text: "Global tech giant rumored to acquire QUANTUM GRID at a huge premium!" },
+            { day: 35, type: "BULLISH", shock: 0.09,  text: "Euphoria peaks as TV pundits call it 'the stock of the decade'!" },
+            { day: 42, type: "SHOCK",   shock: -0.17, text: "BREAKING: Acquisition talks collapse! Bubble pops in seconds." },
+            { day: 54, type: "BULLISH", shock: 0.08,  text: "Steady quarterly revenue report calms panicked markets." }
+          ]
+        },
+        // Not every rise is a bubble: real growth with scary headlines. Selling on bad news loses here.
+        {
+          ticker: "HARVEST FOODS",
+          name: "Real Growth, Scary Headlines",
+          bubble: false,
+          regimes: [
+            { start: 0,  end: 14, drift: 0.010, vol: 0.022, mom: 0.10 },
+            { start: 15, end: 30, drift: 0.015, vol: 0.026, mom: 0.12 },
+            { start: 31, end: 45, drift: 0.012, vol: 0.028, mom: 0.10 },
+            { start: 46, end: 60, drift: 0.015, vol: 0.024, mom: 0.10 }
+          ],
+          events: [
+            { day: 9,  type: "BEARISH", shock: -0.07, text: "Analyst downgrade: 'HARVEST FOODS is overvalued' and shares slip." },
+            { day: 20, type: "SHOCK",   shock: -0.08, text: "TV pundit warns: 'This rally is a bubble. Sell before it pops!'" },
+            { day: 28, type: "BULLISH", shock: 0.06,  text: "Quarterly profits up 30% as the cold-storage chain expands to 12 new cities." },
+            { day: 40, type: "BEARISH", shock: -0.07, text: "Weak monsoon forecast sparks worries about crop supplies." },
+            { day: 51, type: "BULLISH", shock: 0.07,  text: "HARVEST FOODS signs a big export deal; profits keep growing." }
+          ]
+        },
+        {
+          ticker: "METRO RAILWORKS",
+          name: "Steady Builder, Scary Dip",
+          bubble: false,
+          regimes: [
+            { start: 0,  end: 20, drift: 0.009, vol: 0.020, mom: 0.10 },
+            { start: 21, end: 30, drift: -0.018, vol: 0.034, mom: 0.20 },
+            { start: 31, end: 60, drift: 0.017, vol: 0.025, mom: 0.12 }
+          ],
+          events: [
+            { day: 12, type: "BULLISH", shock: 0.05,  text: "METRO RAILWORKS wins a new metro line contract." },
+            { day: 22, type: "SHOCK",   shock: -0.10, text: "BREAKING: Construction delays! Experts fear the stock could halve." },
+            { day: 27, type: "BEARISH", shock: -0.05, text: "Panic selling continues as social media says 'get out now'." },
+            { day: 36, type: "BULLISH", shock: 0.06,  text: "Project back on track; order book hits a record high." },
+            { day: 48, type: "BULLISH", shock: 0.05,  text: "Government doubles spending on metro rail projects." }
+          ]
+        }
+      ];
+
+      // -------------------------
+      // WEB AUDIO SYNTHESIZER (Zero external audio files)
+      // -------------------------
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        ensureCtx() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        beep(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+            gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + duration);
+          } catch (e) { /* Ignore audio restrictions */ }
+        },
+        buy() {
+          this.beep(520, 0.07, "triangle", 0.08, 0);
+          this.beep(740, 0.09, "triangle", 0.07, 0.05);
+        },
+        sell() {
+          this.beep(480, 0.07, "triangle", 0.08, 0);
+          this.beep(330, 0.10, "triangle", 0.07, 0.05);
+        },
+        news(kind) {
+          if (kind === "BULLISH") {
+            this.beep(660, 0.10, "sine", 0.07, 0);
+            this.beep(880, 0.14, "sine", 0.07, 0.09);
+          } else {
+            this.beep(440, 0.12, "sawtooth", 0.045, 0);
+            this.beep(310, 0.18, "sawtooth", 0.045, 0.11);
+          }
+        },
+        finish(isProfit) {
+          if (isProfit) {
+            this.beep(523.25, 0.14, "triangle", 0.09, 0);
+            this.beep(659.25, 0.14, "triangle", 0.09, 0.12);
+            this.beep(783.99, 0.28, "triangle", 0.10, 0.24);
+          } else {
+            this.beep(440, 0.16, "triangle", 0.08, 0);
+            this.beep(392, 0.16, "triangle", 0.08, 0.14);
+            this.beep(329.63, 0.28, "triangle", 0.08, 0.28);
+          }
+        }
+      };
+
+      // -------------------------
+      // APPLICATION STATE
+      // -------------------------
+      const state = {
+        status: "READY", // READY | RUNNING | PAUSED | ENDED
+        scenarioIndex: -1,
+        scenario: null,
+        scheduledEvents: [],
+        day: 0,
+        speed: 1, // 1x or 2x
+        showSMA: true,
+        prices: [INITIAL_PRICE],
+        lastReturn: 0,
+        cash: STARTING_CASH,
+        shares: 0,
+        avgBuyPrice: 0,
+        trades: [], // { day, type, qty, price, recentReturn3d }
+        newsLog: [],
+        timerHandle: null,
+        resetConfirmTimer: null,
+        scoreSavedThisRound: false
+      };
+
+      // -------------------------
+      // DOM REFERENCES
+      // -------------------------
+      const el = {
+        btnSpeed: document.getElementById("btnSpeed"),
+        btnPause: document.getElementById("btnPause"),
+        btnSMA: document.getElementById("btnSMA"),
+        btnMute: document.getElementById("btnMute"),
+        btnNewRound: document.getElementById("btnNewRound"),
+        btnStartHero: document.getElementById("btnStartHero"),
+        startOverlay: document.getElementById("startOverlay"),
+
+        timerCard: document.getElementById("timerCard"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        dayReadout: document.getElementById("dayReadout"),
+        phaseHint: document.getElementById("phaseHint"),
+
+        stockCodeMini: document.getElementById("stockCodeMini"),
+        tickerSymbol: document.getElementById("tickerSymbol"),
+        scenarioTag: document.getElementById("scenarioTag"),
+        priceDisplay: document.getElementById("priceDisplay"),
+        priceChangeDisplay: document.getElementById("priceChangeDisplay"),
+        portfolioDisplay: document.getElementById("portfolioDisplay"),
+        pnlDisplay: document.getElementById("pnlDisplay"),
+        cashDisplay: document.getElementById("cashDisplay"),
+        buyingPowerDisplay: document.getElementById("buyingPowerDisplay"),
+        sharesDisplay: document.getElementById("sharesDisplay"),
+        avgPriceDisplay: document.getElementById("avgPriceDisplay"),
+
+        breakingBanner: document.getElementById("breakingBanner"),
+        breakingPill: document.getElementById("breakingPill"),
+        breakingText: document.getElementById("breakingText"),
+
+        newsList: document.getElementById("newsList"),
+        newsCount: document.getElementById("newsCount"),
+        leaderboardContainer: document.getElementById("leaderboardContainer"),
+        btnResetLB: document.getElementById("btnResetLB"),
+
+        btnBuy1: document.getElementById("btnBuy1"),
+        btnBuy5: document.getElementById("btnBuy5"),
+        btnBuyMax: document.getElementById("btnBuyMax"),
+        btnSell1: document.getElementById("btnSell1"),
+        btnSell5: document.getElementById("btnSell5"),
+        btnSellAll: document.getElementById("btnSellAll"),
+        hintBuy1: document.getElementById("hintBuy1"),
+        hintBuy5: document.getElementById("hintBuy5"),
+        hintBuyMax: document.getElementById("hintBuyMax"),
+        hintSell1: document.getElementById("hintSell1"),
+        hintSell5: document.getElementById("hintSell5"),
+        hintSellAll: document.getElementById("hintSellAll"),
+        tradeCountLabel: document.getElementById("tradeCountLabel"),
+
+        canvas: document.getElementById("priceChart"),
+
+        // Modal elements
+        summaryModal: document.getElementById("summaryModal"),
+        modalSubtitle: document.getElementById("modalSubtitle"),
+        modalVerdictPill: document.getElementById("modalVerdictPill"),
+        sumPlayerVal: document.getElementById("sumPlayerVal"),
+        sumPlayerPnl: document.getElementById("sumPlayerPnl"),
+        sumBenchVal: document.getElementById("sumBenchVal"),
+        sumBenchPnl: document.getElementById("sumBenchPnl"),
+        sumDiffLabel: document.getElementById("sumDiffLabel"),
+        barPlayer: document.getElementById("barPlayer"),
+        barBench: document.getElementById("barBench"),
+        barPlayerNum: document.getElementById("barPlayerNum"),
+        barBenchNum: document.getElementById("barBenchNum"),
+        diagBadge: document.getElementById("diagBadge"),
+        diagTitle: document.getElementById("diagTitle"),
+        diagText: document.getElementById("diagText"),
+        hindsightText: document.getElementById("hindsightText"),
+        inputName: document.getElementById("inputName"),
+        btnSaveScore: document.getElementById("btnSaveScore"),
+        btnPlayAgain: document.getElementById("btnPlayAgain")
+      };
+
+      const ctx = el.canvas.getContext("2d");
+
+      // -------------------------
+      // UTILITY HELPERS
+      // -------------------------
+      function formatINR(num, decimals = 0) {
+        const sign = num < 0 ? "-" : "";
+        const abs = Math.abs(num);
+        return sign + "₹" + abs.toLocaleString("en-IN", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      // Standard normal random number via Box-Muller transform
+      function randNormal() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function currentPrice() {
+        return state.prices[state.prices.length - 1];
+      }
+
+      function portfolioValue() {
+        return state.cash + state.shares * currentPrice();
+      }
+
+      // -------------------------
+      // SCENARIO SETUP & RESET
+      // -------------------------
+      function pickNextScenario() {
+        let nextIdx;
+        do {
+          nextIdx = Math.floor(Math.random() * SCENARIOS.length);
+        } while (nextIdx === state.scenarioIndex && SCENARIOS.length > 1);
+        state.scenarioIndex = nextIdx;
+        return SCENARIOS[nextIdx];
+      }
+
+      function initRound(autoStart = false) {
+        stopTicker();
+        state.scenario = pickNextScenario();
+        state.status = "READY";
+        state.day = 0;
+        state.prices = [INITIAL_PRICE];
+        state.lastReturn = 0;
+        state.cash = STARTING_CASH;
+        state.shares = 0;
+        state.avgBuyPrice = 0;
+        state.trades = [];
+        state.newsLog = [];
+        state.scoreSavedThisRound = false;
+
+        state.maxInvested = 0;
+        state.falseAlarmDay = null;
+        state.warningDropped = false;
+
+        // Add slight +/- 1 day jitter to events so replays aren't memorizable.
+        // Real warnings are unreliable: sometimes the crash comes with no warning at all.
+        state.scheduledEvents = state.scenario.events
+          .filter((ev) => {
+            if (ev.warning && Math.random() < 0.4) { state.warningDropped = true; return false; }
+            return true;
+          })
+          .map((ev) => {
+            const jitter = Math.floor(Math.random() * 3) - 1; // -1, 0, or +1
+            const day = Math.max(3, Math.min(TOTAL_DAYS - 3, ev.day + jitter));
+            return { ...ev, day, triggered: false };
+          });
+
+        // In about half of the bubble rounds, a scary warning arrives mid-boom but the rally keeps going.
+        const fa = state.scenario.falseAlarm;
+        if (fa && Math.random() < 0.5) {
+          const faDay = fa.dayMin + Math.floor(Math.random() * (fa.dayMax - fa.dayMin + 1));
+          if (!state.scheduledEvents.some((ev) => Math.abs(ev.day - faDay) < 2)) {
+            state.scheduledEvents.push({ day: faDay, type: "SHOCK", shock: -0.04, text: fa.text, falseAlarm: true, triggered: false });
+            state.falseAlarmDay = faDay;
+          }
+        }
+
+        // Reset UI
+        el.summaryModal.classList.remove("open");
+        el.startOverlay.classList.remove("hidden");
+        el.btnPause.disabled = true;
+        el.btnPause.textContent = "⏸ Pause";
+        el.btnPause.classList.remove("warn-active");
+
+        el.tickerSymbol.textContent = state.scenario.ticker;
+        el.stockCodeMini.textContent = state.scenario.ticker;
+        el.scenarioTag.textContent = "60-Day Live Market Simulation";
+
+        setBreakingBanner("INFO", "MARKET READY", `Trading ${state.scenario.ticker}. Press "Start 60s Round" when ready!`);
+        renderNewsList();
+        updateAllUI();
+        drawChart();
+
+        if (autoStart) {
+          startRound();
+        }
+      }
+
+      function startRound() {
+        if (state.status !== "READY") return;
+        SoundFX.ensureCtx();
+        state.status = "RUNNING";
+        el.startOverlay.classList.add("hidden");
+        el.btnPause.disabled = false;
+        setBreakingBanner("INFO", "MARKET OPEN", `${state.scenario.ticker} opens at ₹${INITIAL_PRICE.toFixed(2)}. Good luck!`);
+        startTicker();
+        updateAllUI();
+      }
+
+      function startTicker() {
+        stopTicker();
+        const intervalMs = state.speed === 2 ? 500 : 1000;
+        state.timerHandle = setInterval(stepSimulation, intervalMs);
+      }
+
+      function stopTicker() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function togglePause() {
+        if (state.status === "RUNNING") {
+          state.status = "PAUSED";
+          stopTicker();
+          el.btnPause.textContent = "▶ Resume";
+          el.btnPause.classList.add("warn-active");
+          el.phaseHint.textContent = "Simulation paused";
+        } else if (state.status === "PAUSED") {
+          state.status = "RUNNING";
+          startTicker();
+          el.btnPause.textContent = "⏸ Pause";
+          el.btnPause.classList.remove("warn-active");
+          el.phaseHint.textContent = "Market live";
+        }
+        updateTradeButtons();
+      }
+
+      // -------------------------
+      // STOCHASTIC MARKET ENGINE
+      // -------------------------
+      function stepSimulation() {
+        if (state.status !== "RUNNING") return;
+
+        state.day += 1;
+        const prevPrice = currentPrice();
+
+        // Find current market regime
+        const regime = state.scenario.regimes.find(
+          (r) => state.day >= r.start && state.day <= r.end
+        ) || state.scenario.regimes[state.scenario.regimes.length - 1];
+
+        // Check for scheduled breaking news event on this day
+        let eventShock = 0;
+        const dueEvent = state.scheduledEvents.find((ev) => !ev.triggered && ev.day === state.day);
+        if (dueEvent) {
+          dueEvent.triggered = true;
+          eventShock = dueEvent.shock;
+          triggerNews(dueEvent);
+        }
+
+        // Stochastic return: regime drift + momentum/herd chasing + gentle mean-reversion + Gaussian noise + news shock
+        const noise = randNormal() * regime.vol;
+        const momentum = state.lastReturn * regime.mom;
+        // Soft pull if price explodes unrealistically high (> 380) or drops too low (< 35)
+        let guardrail = 0;
+        if (prevPrice > 340) guardrail = -0.025;
+        else if (prevPrice < 40) guardrail = 0.025;
+
+        const totalReturn = Math.max(-0.24, Math.min(0.24, regime.drift + momentum + noise + eventShock + guardrail));
+        const nextPrice = Math.max(18, Number((prevPrice * (1 + totalReturn)).toFixed(2)));
+
+        state.lastReturn = totalReturn;
+        state.prices.push(nextPrice);
+
+        updateAllUI();
+        drawChart();
+
+        if (state.day >= TOTAL_DAYS) {
+          finishRound();
+        }
+      }
+
+      function triggerNews(ev) {
+        state.newsLog.unshift({
+          day: state.day,
+          type: ev.type,
+          text: ev.text
+        });
+        setBreakingBanner(ev.type, ev.type, `Day ${state.day}: ${ev.text}`);
+        renderNewsList();
+        SoundFX.news(ev.type);
+      }
+
+      function setBreakingBanner(type, pillText, message) {
+        el.breakingBanner.className = "breaking-banner";
+        el.breakingPill.className = "news-pill";
+
+        if (type === "BULLISH") {
+          el.breakingBanner.classList.add("bullish", "flash");
+          el.breakingPill.classList.add("pill-bullish");
+        } else if (type === "BEARISH") {
+          el.breakingBanner.classList.add("bearish", "flash");
+          el.breakingPill.classList.add("pill-bearish");
+        } else if (type === "SHOCK") {
+          el.breakingBanner.classList.add("shock", "flash");
+          el.breakingPill.classList.add("pill-shock");
+        } else {
+          el.breakingPill.classList.add("pill-info");
+        }
+
+        el.breakingPill.textContent = pillText;
+        el.breakingText.textContent = message;
+
+        // Re-trigger flash animation cleanly
+        void el.breakingBanner.offsetWidth;
+      }
+
+      function renderNewsList() {
+        el.newsCount.textContent = `${state.newsLog.length} alert${state.newsLog.length === 1 ? "" : "s"}`;
+        if (state.newsLog.length === 0) {
+          el.newsList.innerHTML = `<div class="lb-empty">Breaking news headlines will appear here once the market opens.</div>`;
+          return;
+        }
+        el.newsList.innerHTML = state.newsLog.map((item) => {
+          const pillCls =
+            item.type === "BULLISH" ? "pill-bullish" :
+            item.type === "BEARISH" ? "pill-bearish" : "pill-shock";
+          return `
+            <div class="news-item">
+              <div class="news-item-top">
+                <span class="news-pill ${pillCls}">${item.type}</span>
+                <span class="news-day">Day ${item.day}</span>
+              </div>
+              <div class="news-headline">${escapeHTML(item.text)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // -------------------------
+      // TRADING LOGIC
+      // -------------------------
+      function getRecent3DayReturn() {
+        const len = state.prices.length;
+        if (len < 2) return 0;
+        const lookbackIdx = Math.max(0, len - 4);
+        return (state.prices[len - 1] - state.prices[lookbackIdx]) / state.prices[lookbackIdx];
+      }
+
+      function executeBuy(qty) {
+        if (state.status !== "RUNNING") return;
+        const price = currentPrice();
+        const maxAffordable = Math.floor(state.cash / price);
+        const actualQty = qty === "MAX" ? maxAffordable : Math.min(qty, maxAffordable);
+        if (actualQty <= 0) return;
+
+        const cost = actualQty * price;
+        const totalSharesBefore = state.shares;
+        const totalCostBasisBefore = totalSharesBefore * state.avgBuyPrice;
+
+        state.cash = Math.max(0, state.cash - cost);
+        state.shares += actualQty;
+        state.avgBuyPrice = (totalCostBasisBefore + cost) / state.shares;
+        state.maxInvested = Math.max(state.maxInvested || 0, (state.shares * price) / portfolioValue());
+
+        state.trades.push({
+          day: state.day,
+          type: "BUY",
+          qty: actualQty,
+          price,
+          recentReturn3d: getRecent3DayReturn()
+        });
+
+        SoundFX.buy();
+        updateAllUI();
+        drawChart();
+      }
+
+      function executeSell(qty) {
+        if (state.status !== "RUNNING") return;
+        const price = currentPrice();
+        const actualQty = qty === "ALL" ? state.shares : Math.min(qty, state.shares);
+        if (actualQty <= 0) return;
+
+        const proceeds = actualQty * price;
+        state.cash += proceeds;
+        state.shares -= actualQty;
+        if (state.shares === 0) {
+          state.avgBuyPrice = 0;
+        }
+
+        state.trades.push({
+          day: state.day,
+          type: "SELL",
+          qty: actualQty,
+          price,
+          recentReturn3d: getRecent3DayReturn()
+        });
+
+        SoundFX.sell();
+        updateAllUI();
+        drawChart();
+      }
+
+      // -------------------------
+      // UI UPDATES
+      // -------------------------
+      function updateAllUI() {
+        const price = currentPrice();
+        const pctFromStart = ((price - INITIAL_PRICE) / INITIAL_PRICE) * 100;
+        const totalVal = portfolioValue();
+        const pnl = totalVal - STARTING_CASH;
+        const pnlPct = (pnl / STARTING_CASH) * 100;
+        const remaining = Math.max(0, TOTAL_DAYS - state.day);
+
+        // Timer
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        el.timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        el.dayReadout.textContent = `Day ${state.day} / ${TOTAL_DAYS}`;
+
+        el.timerCard.classList.remove("timer-warn", "timer-danger");
+        if (state.status === "RUNNING") {
+          if (remaining <= 10) {
+            el.timerCard.classList.add("timer-danger");
+            el.phaseHint.textContent = "Final seconds!";
+          } else if (remaining <= 15) {
+            el.timerCard.classList.add("timer-warn");
+            el.phaseHint.textContent = "Closing bell soon";
+          } else {
+            el.phaseHint.textContent = "Market live";
+          }
+        } else if (state.status === "READY") {
+          el.phaseHint.textContent = "Ready to trade";
+        } else if (state.status === "ENDED") {
+          el.phaseHint.textContent = "Market closed";
+        }
+
+        // Price
+        el.priceDisplay.textContent = formatINR(price, 2);
+        const signP = pctFromStart >= 0 ? "+" : "";
+        el.priceChangeDisplay.textContent = `${signP}${pctFromStart.toFixed(1)}% from ₹100`;
+        el.priceChangeDisplay.className = "metric-sub " + (pctFromStart > 0.01 ? "text-green" : pctFromStart < -0.01 ? "text-red" : "");
+
+        // Portfolio & PnL
+        el.portfolioDisplay.textContent = formatINR(totalVal, 0);
+        const signPnl = pnl >= 0 ? "+" : "";
+        el.pnlDisplay.textContent = `${signPnl}${formatINR(pnl, 0)} (${signPnl}${pnlPct.toFixed(1)}%)`;
+        el.pnlDisplay.className = "metric-sub " + (pnl > 1 ? "text-green" : pnl < -1 ? "text-red" : "");
+
+        // Cash & Shares
+        el.cashDisplay.textContent = formatINR(state.cash, 0);
+        const maxBuy = Math.floor(state.cash / price);
+        el.buyingPowerDisplay.textContent = `Max buy: ${maxBuy} sh`;
+
+        el.sharesDisplay.textContent = state.shares;
+        el.avgPriceDisplay.textContent = state.shares > 0
+          ? `Avg Buy: ${formatINR(state.avgBuyPrice, 2)}`
+          : "Avg Buy: —";
+
+        el.tradeCountLabel.textContent = `Trades executed: ${state.trades.length}`;
+
+        updateTradeButtons();
+      }
+
+      function updateTradeButtons() {
+        const isLive = state.status === "RUNNING";
+        const price = currentPrice();
+        const maxBuy = Math.floor(state.cash / price);
+
+        el.btnBuy1.disabled = !isLive || maxBuy < 1;
+        el.btnBuy5.disabled = !isLive || maxBuy < 5;
+        el.btnBuyMax.disabled = !isLive || maxBuy < 1;
+
+        el.btnSell1.disabled = !isLive || state.shares < 1;
+        el.btnSell5.disabled = !isLive || state.shares < 5;
+        el.btnSellAll.disabled = !isLive || state.shares < 1;
+
+        el.hintBuy1.textContent = formatINR(price, 0);
+        el.hintBuy5.textContent = formatINR(price * 5, 0);
+        el.hintBuyMax.textContent = `${maxBuy} sh`;
+
+        el.hintSell1.textContent = formatINR(price, 0);
+        el.hintSell5.textContent = formatINR(price * 5, 0);
+        el.hintSellAll.textContent = `${state.shares} sh`;
+      }
+
+      // -------------------------
+      // HIGH-DPI HTML5 CANVAS CHART
+      // -------------------------
+      function resizeCanvas() {
+        const wrapper = el.canvas.parentElement;
+        if (!wrapper) return;
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        el.canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+        el.canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawChart();
+      }
+
+      function drawChart() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = el.canvas.width / dpr;
+        const height = el.canvas.height / dpr;
+        if (width <= 0 || height <= 0) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const pad = { top: 18, right: 56, bottom: 26, left: 12 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Compute dynamic Y-axis range with comfortable padding
+        const prices = state.prices;
+        let minP = Math.min(INITIAL_PRICE * 0.85, ...prices);
+        let maxP = Math.max(INITIAL_PRICE * 1.15, ...prices);
+        if (state.shares > 0) {
+          minP = Math.min(minP, state.avgBuyPrice);
+          maxP = Math.max(maxP, state.avgBuyPrice);
+        }
+        const range = Math.max(25, maxP - minP);
+        minP = Math.max(0, minP - range * 0.12);
+        maxP = maxP + range * 0.12;
+
+        const xForDay = (d) => pad.left + (d / TOTAL_DAYS) * plotW;
+        const yForPrice = (p) => pad.top + ((maxP - p) / (maxP - minP)) * plotH;
+
+        // 1. Horizontal Gridlines & Y-Axis Labels
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const gridSteps = 5;
+        for (let i = 0; i <= gridSteps; i++) {
+          const val = minP + ((maxP - minP) * i) / gridSteps;
+          const y = yForPrice(val);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText("₹" + Math.round(val), pad.left + plotW + 6, y);
+        }
+
+        // 2. X-Axis Day Markers
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let d = 0; d <= TOTAL_DAYS; d += 10) {
+          const x = xForDay(d);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(`D${d}`, x, pad.top + plotH + 7);
+        }
+
+        // 3. Initial Price Reference Dashed Line (₹100)
+        const yInit = yForPrice(INITIAL_PRICE);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yInit);
+        ctx.lineTo(pad.left + plotW, yInit);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Average Buy Price Dashed Line (when holding shares)
+        if (state.shares > 0) {
+          const yAvg = yForPrice(state.avgBuyPrice);
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, yAvg);
+          ctx.lineTo(pad.left + plotW, yAvg);
+          ctx.stroke();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(`Avg ₹${state.avgBuyPrice.toFixed(1)}`, pad.left + 6, yAvg - 3);
+          ctx.restore();
+        }
+
+        // 5. Area Gradient Fill Under Price Curve
+        const lastPrice = prices[prices.length - 1];
+        const isUp = lastPrice >= INITIAL_PRICE;
+        if (prices.length > 1) {
+          const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+          if (isUp) {
+            grad.addColorStop(0, "rgba(16, 185, 129, 0.28)");
+            grad.addColorStop(1, "rgba(16, 185, 129, 0.0)");
+          } else {
+            grad.addColorStop(0, "rgba(244, 63, 94, 0.28)");
+            grad.addColorStop(1, "rgba(244, 63, 94, 0.0)");
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(xForDay(0), pad.top + plotH);
+          for (let i = 0; i < prices.length; i++) {
+            ctx.lineTo(xForDay(i), yForPrice(prices[i]));
+          }
+          ctx.lineTo(xForDay(prices.length - 1), pad.top + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+
+        // 6. Optional 5-Day Simple Moving Average (SMA)
+        if (state.showSMA && prices.length >= 2) {
+          ctx.beginPath();
+          for (let i = 0; i < prices.length; i++) {
+            const start = Math.max(0, i - 4);
+            let sum = 0;
+            for (let j = start; j <= i; j++) sum += prices[j];
+            const sma = sum / (i - start + 1);
+            const x = xForDay(i);
+            const y = yForPrice(sma);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        // 7. Main Price Line
+        ctx.beginPath();
+        for (let i = 0; i < prices.length; i++) {
+          const x = xForDay(i);
+          const y = yForPrice(prices[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // 8. Trade Markers (Green Upward Triangles for Buy, Coral Red Downward for Sell)
+        for (const t of state.trades) {
+          const x = xForDay(t.day);
+          const y = yForPrice(t.price);
+          ctx.save();
+          ctx.beginPath();
+          if (t.type === "BUY") {
+            ctx.fillStyle = "#10b981";
+            ctx.strokeStyle = "#064e3b";
+            ctx.moveTo(x, y - 8);
+            ctx.lineTo(x - 6, y + 4);
+            ctx.lineTo(x + 6, y + 4);
+          } else {
+            ctx.fillStyle = "#f43f5e";
+            ctx.strokeStyle = "#881337";
+            ctx.moveTo(x, y + 8);
+            ctx.lineTo(x - 6, y - 4);
+            ctx.lineTo(x + 6, y - 4);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 9. Latest Price Dot + Tag
+        const tipX = xForDay(prices.length - 1);
+        const tipY = yForPrice(lastPrice);
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = isUp ? "#34d399" : "#fb7185";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // -------------------------
+      // END OF ROUND & BEHAVIORAL ECONOMICS DEBRIEF
+      // -------------------------
+      function finishRound() {
+        stopTicker();
+        state.status = "ENDED";
+        el.btnPause.disabled = true;
+        updateAllUI();
+
+        const finalPrice = currentPrice();
+        const playerFinal = portfolioValue();
+        const playerPnl = playerFinal - STARTING_CASH;
+        const playerPnlPct = (playerPnl / STARTING_CASH) * 100;
+
+        // Buy & Hold benchmark: invest ₹10,000 at Day 0 (100 shares @ ₹100) and hold to Day 60
+        const benchShares = STARTING_CASH / INITIAL_PRICE;
+        const benchFinal = benchShares * finalPrice;
+        const benchPnl = benchFinal - STARTING_CASH;
+        const benchPnlPct = (benchPnl / STARTING_CASH) * 100;
+
+        SoundFX.finish(playerPnl >= 0);
+
+        // Populate Modal Stats
+        el.modalSubtitle.textContent = `Scenario Revealed: ${state.scenario.ticker} — "${state.scenario.name}"`;
+        el.sumPlayerVal.textContent = formatINR(playerFinal, 0);
+        const sP = playerPnl >= 0 ? "+" : "";
+        el.sumPlayerPnl.textContent = `${sP}${formatINR(playerPnl, 0)} (${sP}${playerPnlPct.toFixed(1)}%)`;
+        el.sumPlayerPnl.className = "s-sub " + (playerPnl >= 0 ? "text-green" : "text-red");
+
+        el.sumBenchVal.textContent = formatINR(benchFinal, 0);
+        const sB = benchPnl >= 0 ? "+" : "";
+        el.sumBenchPnl.textContent = `${sB}${formatINR(benchPnl, 0)} (${sB}${benchPnlPct.toFixed(1)}%)`;
+        el.sumBenchPnl.className = "s-sub " + (benchPnl >= 0 ? "text-green" : "text-red");
+
+        const diff = playerFinal - benchFinal;
+        if (diff > 50) {
+          el.modalVerdictPill.textContent = "BEAT BUY & HOLD!";
+          el.modalVerdictPill.className = "news-pill pill-bullish";
+          el.sumDiffLabel.textContent = `+${formatINR(diff, 0)} ahead`;
+          el.sumDiffLabel.className = "text-green";
+        } else if (diff < -50) {
+          el.modalVerdictPill.textContent = "TRAILED BUY & HOLD";
+          el.modalVerdictPill.className = "news-pill pill-bearish";
+          el.sumDiffLabel.textContent = `${formatINR(diff, 0)} behind`;
+          el.sumDiffLabel.className = "text-red";
+        } else {
+          el.modalVerdictPill.textContent = "MATCHED BENCHMARK";
+          el.modalVerdictPill.className = "news-pill pill-shock";
+          el.sumDiffLabel.textContent = "Virtually tied";
+          el.sumDiffLabel.className = "text-amber";
+        }
+
+        // Visual Comparison Bars
+        const maxBar = Math.max(playerFinal, benchFinal, STARTING_CASH) * 1.05;
+        el.barPlayer.style.width = `${Math.max(8, (playerFinal / maxBar) * 100)}%`;
+        el.barPlayer.style.background = playerPnl >= 0 ? "var(--green)" : "var(--red)";
+        el.barBench.style.width = `${Math.max(8, (benchFinal / maxBar) * 100)}%`;
+        el.barPlayerNum.textContent = formatINR(playerFinal, 0);
+        el.barBenchNum.textContent = formatINR(benchFinal, 0);
+
+        // Behavioral Diagnosis
+        const diag = diagnoseBehavior(playerFinal, benchFinal);
+        el.diagBadge.textContent = diag.badge;
+        el.diagTitle.textContent = diag.title;
+        el.diagText.textContent = diag.explanation;
+        el.hindsightText.textContent = hindsightNote();
+
+        // Reset Save Form
+        el.btnSaveScore.disabled = false;
+        el.btnSaveScore.textContent = "Save to Leaderboard";
+        el.inputName.value = "";
+
+        el.summaryModal.classList.add("open");
+      }
+
+      function hindsightNote() {
+        const prices = state.prices;
+        const peak = Math.max(...prices);
+        const peakDay = prices.indexOf(peak);
+        if (!state.scenario.bubble) {
+          return "Hindsight: this company was NOT a bubble. Its profits were really growing, so the scary headlines were false alarms. Not every big rise is a bubble, and nobody can tell for sure while it is happening.";
+        }
+        const fa = state.scheduledEvents.find((ev) => ev.falseAlarm && ev.triggered);
+        if (fa) {
+          const later = peakDay > fa.day ? ` The price kept rising and peaked at ${formatINR(peak, 0)} on Day ${peakDay}.` : "";
+          return `Hindsight: the warning on Day ${fa.day} was a false alarm.${later} Bubble warnings often come too early, which is why timing a crash is so hard.`;
+        }
+        if (state.warningDropped) {
+          return `Hindsight: this time the crash came with no warning at all. The peak was ${formatINR(peak, 0)} on Day ${peakDay}.`;
+        }
+        return "Hindsight: this time the warning came just before the crash. In real markets, warnings are often early, late or simply wrong.";
+      }
+
+      function diagnoseBehavior(playerFinal, benchFinal) {
+        const buys = state.trades.filter((t) => t.type === "BUY");
+        const sells = state.trades.filter((t) => t.type === "SELL");
+        const totalTrades = state.trades.length;
+        const maxPrice = Math.max(...state.prices);
+
+        const fomoBuys = buys.filter((t) => t.recentReturn3d > 0.065 || t.price >= maxPrice * 0.88).length;
+        const panicSells = sells.filter((t) => t.recentReturn3d < -0.065).length;
+
+        // "Cautious" = never put more than 15% of the portfolio into shares (not "ended in cash")
+        if (totalTrades === 0 || (state.maxInvested || 0) < 0.15) {
+          return {
+            badge: "RISK AVERSION",
+            title: "Cautious Observer",
+            explanation: "You kept almost all your money safely in cash and avoided the market rollercoaster. In economics, this shows strong risk aversion—you avoided losses during the crash, but you also gave up the potential returns of owning productive assets."
+          };
+        }
+
+        if (totalTrades >= 25) {
+          return {
+            badge: "OVERCONFIDENCE & NOISE TRADING",
+            title: "Hyperactive Overtrader",
+            explanation: `You made ${totalTrades} trades in just 60 days! Financial economists find that frequent traders often react to short-term price 'noise' rather than real value—and in real markets, trading fees and bad timing usually make overtraders underperform simple Buy & Hold.`
+          };
+        }
+
+        if (buys.length > 0 && fomoBuys / buys.length >= 0.5 && playerFinal < benchFinal) {
+          return {
+            badge: "HERD BEHAVIOR & FOMO",
+            title: "FOMO Bubble Chaser",
+            explanation: "Most of your buys happened right after big price jumps or near the hype peak! This is classic 'herd behavior'—when everyone else is buying, it feels safe to jump in, which inflates market bubbles right before they burst."
+          };
+        }
+
+        if (sells.length > 0 && panicSells / sells.length >= 0.5) {
+          return {
+            badge: "HERD BEHAVIOR & PANIC",
+            title: "Panic Seller",
+            explanation: "You sold shares right after sharp drops! When prices fall fast, fear spreads and people sell simply because everyone else is selling: herd behavior in reverse. Panic sellers often sell near the bottom and lock in losses that calmer investors later win back."
+          };
+        }
+
+        if (totalTrades <= 3 && buys.length >= 1 && buys[0].day <= 15 && sells.length === 0) {
+          return {
+            badge: "PASSIVE INVESTING",
+            title: "Diamond Hands Holder",
+            explanation: "You bought early and held steadily through both the hype and the crash without panicking. Economists studying market efficiency show that staying patient and avoiding emotional knee-jerk trades often beats trying to time every twist in the market."
+          };
+        }
+
+        if (playerFinal > STARTING_CASH && playerFinal >= benchFinal) {
+          return {
+            badge: "CONTRARIAN TIMING",
+            title: "Disciplined Contrarian",
+            explanation: "Impressive! You navigated the news shocks, avoided getting trapped at the bubble peak, and beat a passive Buy & Hold strategy. In real financial markets, doing this consistently is notoriously hard because nobody knows in advance when a bubble will pop."
+          };
+        }
+
+        return {
+          badge: "MARKET TIMING CHALLENGE",
+          title: "Active Momentum Trader",
+          explanation: "You actively traded the ups and downs of the bubble. As you just experienced, predicting turning points when breaking news hits is extremely tough—which is why economists at IIT Kanpur study asset pricing, investor psychology, and financial risk."
+        };
+      }
+
+      // -------------------------
+      // LOCAL LEADERBOARD (localStorage)
+      // -------------------------
+      function loadLeaderboard() {
+        try {
+          const raw = localStorage.getItem(LB_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLeaderboard(entries) {
+        try {
+          localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(entries));
+        } catch (e) { /* Ignore storage quota errors */ }
+      }
+
+      function addScoreToLeaderboard() {
+        if (state.scoreSavedThisRound) return;
+        const name = (el.inputName.value || "").trim() || "Anonymous Trader";
+        const finalVal = Math.round(portfolioValue());
+        const pnlPct = ((finalVal - STARTING_CASH) / STARTING_CASH) * 100;
+        // Rank by how much the player beat Buy & Hold in their own scenario, so a lucky scenario doesn't win
+        const benchFinal = (STARTING_CASH / INITIAL_PRICE) * currentPrice();
+        const vsBench = ((finalVal - benchFinal) / STARTING_CASH) * 100;
+
+        const entries = loadLeaderboard();
+        entries.push({
+          name,
+          finalVal,
+          pnlPct: Number(pnlPct.toFixed(1)),
+          vsBench: Number(vsBench.toFixed(1)),
+          ticker: state.scenario.ticker
+        });
+
+        entries.sort((a, b) => b.vsBench - a.vsBench);
+        const topTen = entries.slice(0, 10);
+        saveLeaderboard(topTen);
+
+        state.scoreSavedThisRound = true;
+        el.btnSaveScore.disabled = true;
+        el.btnSaveScore.textContent = "✓ Saved!";
+        renderLeaderboard();
+      }
+
+      function renderLeaderboard() {
+        const entries = loadLeaderboard();
+        if (entries.length === 0) {
+          el.leaderboardContainer.innerHTML = `<div class="lb-empty">No scores saved yet. Finish a 60s round to claim #1!</div>`;
+          return;
+        }
+
+        const rows = entries.map((entry, idx) => {
+          const vsCls = entry.vsBench >= 0 ? "text-green" : "text-red";
+          const sign = entry.vsBench >= 0 ? "+" : "";
+          const sub = ` <span style="color:var(--text-muted);font-size:0.72rem;">(${escapeHTML(entry.ticker || "")})</span>`;
+          return `
+            <tr>
+              <td class="lb-rank">#${idx + 1}</td>
+              <td><strong>${escapeHTML(entry.name)}</strong>${sub}</td>
+              <td class="lb-val ${vsCls}">${sign}${entry.vsBench}% <span style="font-size:0.72rem;color:var(--text-muted);">${formatINR(entry.finalVal, 0)}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        el.leaderboardContainer.innerHTML = `
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th style="text-align:right;">vs Buy &amp; Hold</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // -------------------------
+      // EVENT LISTENERS
+      // -------------------------
+      el.btnStartHero.addEventListener("click", startRound);
+      el.btnPause.addEventListener("click", togglePause);
+      el.btnNewRound.addEventListener("click", () => initRound(false));
+      el.btnPlayAgain.addEventListener("click", () => initRound(true));
+      el.btnSaveScore.addEventListener("click", addScoreToLeaderboard);
+
+      el.btnSpeed.addEventListener("click", () => {
+        state.speed = state.speed === 1 ? 2 : 1;
+        el.btnSpeed.textContent = state.speed === 2 ? "⚡ 2x Speed" : "⚡ 1x Speed";
+        el.btnSpeed.classList.toggle("active", state.speed === 2);
+        if (state.status === "RUNNING") {
+          startTicker();
+        }
+      });
+
+      el.btnSMA.addEventListener("click", () => {
+        state.showSMA = !state.showSMA;
+        el.btnSMA.textContent = state.showSMA ? "📈 5D SMA: ON" : "📈 5D SMA: OFF";
+        el.btnSMA.classList.toggle("active", state.showSMA);
+        drawChart();
+      });
+
+      el.btnMute.addEventListener("click", () => {
+        SoundFX.muted = !SoundFX.muted;
+        el.btnMute.textContent = SoundFX.muted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+        el.btnMute.classList.toggle("warn-active", SoundFX.muted);
+      });
+
+      // Safe 2-click leaderboard reset (no native confirm() dialog)
+      el.btnResetLB.addEventListener("click", () => {
+        if (el.btnResetLB.dataset.confirming === "true") {
+          clearTimeout(state.resetConfirmTimer);
+          el.btnResetLB.dataset.confirming = "false";
+          el.btnResetLB.textContent = "Reset";
+          el.btnResetLB.classList.remove("confirm-danger");
+          saveLeaderboard([]);
+          renderLeaderboard();
+        } else {
+          el.btnResetLB.dataset.confirming = "true";
+          el.btnResetLB.textContent = "Confirm Clear?";
+          el.btnResetLB.classList.add("confirm-danger");
+          state.resetConfirmTimer = setTimeout(() => {
+            el.btnResetLB.dataset.confirming = "false";
+            el.btnResetLB.textContent = "Reset";
+            el.btnResetLB.classList.remove("confirm-danger");
+          }, 3500);
+        }
+      });
+
+      // Trading buttons
+      el.btnBuy1.addEventListener("click", () => executeBuy(1));
+      el.btnBuy5.addEventListener("click", () => executeBuy(5));
+      el.btnBuyMax.addEventListener("click", () => executeBuy("MAX"));
+      el.btnSell1.addEventListener("click", () => executeSell(1));
+      el.btnSell5.addEventListener("click", () => executeSell(5));
+      el.btnSellAll.addEventListener("click", () => executeSell("ALL"));
+
+      // Keyboard shortcuts (disabled while typing inside inputs)
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+        if (e.code === "KeyB") {
+          e.preventDefault();
+          executeBuy(1);
+        } else if (e.code === "KeyS") {
+          e.preventDefault();
+          executeSell(1);
+        } else if (e.code === "Space") {
+          if (state.status === "RUNNING" || state.status === "PAUSED") {
+            e.preventDefault();
+            togglePause();
+          } else if (state.status === "READY") {
+            e.preventDefault();
+            startRound();
+          }
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // -------------------------
+      // BOOTSTRAP ON LOAD
+      // -------------------------
+      window.addEventListener("load", () => {
+        renderLeaderboard();
+        initRound(false);
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
