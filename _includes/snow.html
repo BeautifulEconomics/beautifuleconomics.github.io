@@ -1,8 +1,8 @@
 <!-- Winter snow effect — active Dec through Feb -->
 <script>
 (function(){
-  var m = new Date().getMonth(); // 0-indexed
-  if(m !== 11 && m !== 0 && m !== 1) return; // Dec, Jan, Feb only
+  var m = new Date().getMonth();
+  if(m !== 11 && m !== 0 && m !== 1) return;
 
   var canvas = document.createElement('canvas');
   canvas.id = 'snow-canvas';
@@ -12,23 +12,32 @@
   var ctx = canvas.getContext('2d');
   var W, H;
   var flakes = [];
-  var ground = []; // accumulated snow heights
-  var cols = 200; // number of ground columns
-  var mouse = {x: -999, y: -999, r: 60}; // cursor push radius
+  var mouse = {x: -999, y: -999, r: 50};
+
+  // Snow that gathers on the title
+  var titleSnow = []; // {x, y, r, life} particles sitting on title
+  var titleRect = null;
+
+  function getTitle(){
+    // Find the .cover__title or the main Beautiful Economics heading
+    var el = document.querySelector('.cover__title') ||
+             document.querySelector('h1') ||
+             document.querySelector('.wordmark__text');
+    if(el){
+      var r = el.getBoundingClientRect();
+      titleRect = {left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height};
+    }
+  }
 
   function resize(){
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
-    // Reset ground array
-    if(!ground.length){
-      ground = [];
-      for(var i = 0; i < cols; i++) ground[i] = 0;
-    }
+    getTitle();
   }
   resize();
   window.addEventListener('resize', resize);
+  window.addEventListener('scroll', getTitle);
 
-  // Track mouse for snow-push effect
   document.addEventListener('mousemove', function(e){
     mouse.x = e.clientX;
     mouse.y = e.clientY;
@@ -37,57 +46,58 @@
     mouse.x = -999; mouse.y = -999;
   });
 
-  // Create initial flakes
-  var maxFlakes = Math.min(150, Math.floor(W / 8));
+  // Fewer flakes — subtle effect
+  var maxFlakes = Math.min(45, Math.floor(W / 25));
   for(var i = 0; i < maxFlakes; i++){
     flakes.push(makeFlake(true));
   }
 
   function makeFlake(randomY){
-    var size = Math.random() * 3 + 1;
+    var size = Math.random() * 2.5 + 0.8;
     return {
       x: Math.random() * W,
-      y: randomY ? Math.random() * H : -10,
+      y: randomY ? Math.random() * H : -(Math.random() * 40),
       r: size,
-      speed: size * 0.4 + 0.3,
-      wind: Math.random() * 0.6 - 0.3,
+      speed: size * 0.3 + 0.2,
+      wind: Math.random() * 0.4 - 0.2,
       wobble: Math.random() * Math.PI * 2,
-      wobbleSpeed: Math.random() * 0.02 + 0.01,
-      opacity: Math.random() * 0.5 + 0.4
+      wobbleSpeed: Math.random() * 0.015 + 0.005,
+      opacity: Math.random() * 0.4 + 0.3
     };
   }
 
   function draw(){
     ctx.clearRect(0, 0, W, H);
 
-    // Draw accumulated snow on ground
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for(var i = 0; i < cols; i++){
-      var gx = (i / cols) * W;
-      var gy = H - ground[i];
-      if(i === 0) ctx.lineTo(gx, gy);
-      else ctx.lineTo(gx, gy);
+    // Draw snow gathered on title
+    for(var t = titleSnow.length - 1; t >= 0; t--){
+      var ts = titleSnow[t];
+      // Mouse brush away
+      var dx = ts.x - mouse.x;
+      var dy = ts.y - mouse.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if(dist < mouse.r){
+        // Push it away and let it fall
+        ts.vx = (dx / dist) * 3;
+        ts.vy = 1;
+        ts.falling = true;
+      }
+      if(ts.falling){
+        ts.x += ts.vx || 0;
+        ts.y += (ts.vy || 0) + 0.5;
+        ts.opacity -= 0.015;
+        if(ts.y > H + 10 || ts.opacity <= 0){
+          titleSnow.splice(t, 1);
+          continue;
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(ts.x, ts.y, ts.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, ts.opacity) + ')';
+      ctx.fill();
     }
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
 
-    // Soften ground edges
-    ctx.fillStyle = 'rgba(240,240,245,0.5)';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for(var i = 0; i < cols; i++){
-      var gx = (i / cols) * W;
-      var gy = H - ground[i] + 2;
-      ctx.lineTo(gx, gy);
-    }
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-
-    // Draw and update flakes
+    // Draw and update falling flakes
     for(var i = 0; i < flakes.length; i++){
       var f = flakes[i];
 
@@ -96,31 +106,31 @@
       var dy = f.y - mouse.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
       if(dist < mouse.r && dist > 0){
-        var force = (mouse.r - dist) / mouse.r * 2;
+        var force = (mouse.r - dist) / mouse.r * 1.5;
         f.x += (dx / dist) * force;
-        f.y += (dy / dist) * force * 0.5;
+        f.y += (dy / dist) * force * 0.3;
       }
 
-      // Wobble
       f.wobble += f.wobbleSpeed;
-      f.x += Math.sin(f.wobble) * 0.4 + f.wind;
+      f.x += Math.sin(f.wobble) * 0.3 + f.wind;
       f.y += f.speed;
 
-      // Check ground collision
-      var col = Math.floor((f.x / W) * cols);
-      if(col >= 0 && col < cols){
-        var groundY = H - ground[col];
-        if(f.y + f.r >= groundY){
-          // Add to ground pile (max 30px)
-          if(ground[col] < 30){
-            ground[col] += f.r * 0.3;
-            // Smooth neighbors
-            if(col > 0) ground[col-1] = ground[col-1] * 0.7 + ground[col] * 0.3;
-            if(col < cols-1) ground[col+1] = ground[col+1] * 0.7 + ground[col] * 0.3;
-          }
-          flakes[i] = makeFlake(false);
-          continue;
+      // Check if flake hits the title text
+      if(titleRect && f.y + f.r >= titleRect.top && f.y - f.r <= titleRect.top + 6
+         && f.x >= titleRect.left && f.x <= titleRect.right){
+        // Land on top edge of the title
+        if(titleSnow.length < 120){
+          titleSnow.push({
+            x: f.x,
+            y: titleRect.top - f.r * 0.5 + Math.random() * 3,
+            r: f.r * 0.8,
+            opacity: 0.7 + Math.random() * 0.3,
+            falling: false,
+            vx: 0, vy: 0
+          });
         }
+        flakes[i] = makeFlake(false);
+        continue;
       }
 
       // Reset if off screen
@@ -129,29 +139,16 @@
         continue;
       }
 
-      // Draw flake
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,' + f.opacity + ')';
       ctx.fill();
     }
 
-    // Mouse clears ground snow
-    if(mouse.y > H - 40){
-      var mCol = Math.floor((mouse.x / W) * cols);
-      for(var c = mCol - 3; c <= mCol + 3; c++){
-        if(c >= 0 && c < cols && ground[c] > 0){
-          var pushDist = Math.abs(c - mCol);
-          ground[c] = Math.max(0, ground[c] - (3 - pushDist) * 0.5);
-        }
-      }
-    }
-
     requestAnimationFrame(draw);
   }
   draw();
 
-  // Reduce motion preference
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     canvas.style.display = 'none';
   }
