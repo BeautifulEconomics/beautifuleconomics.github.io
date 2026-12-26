@@ -1,0 +1,159 @@
+<!-- Winter snow effect — active Dec through Feb -->
+<script>
+(function(){
+  var m = new Date().getMonth(); // 0-indexed
+  if(m !== 11 && m !== 0 && m !== 1) return; // Dec, Jan, Feb only
+
+  var canvas = document.createElement('canvas');
+  canvas.id = 'snow-canvas';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  document.body.appendChild(canvas);
+
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var flakes = [];
+  var ground = []; // accumulated snow heights
+  var cols = 200; // number of ground columns
+  var mouse = {x: -999, y: -999, r: 60}; // cursor push radius
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    // Reset ground array
+    if(!ground.length){
+      ground = [];
+      for(var i = 0; i < cols; i++) ground[i] = 0;
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Track mouse for snow-push effect
+  document.addEventListener('mousemove', function(e){
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  document.addEventListener('mouseleave', function(){
+    mouse.x = -999; mouse.y = -999;
+  });
+
+  // Create initial flakes
+  var maxFlakes = Math.min(150, Math.floor(W / 8));
+  for(var i = 0; i < maxFlakes; i++){
+    flakes.push(makeFlake(true));
+  }
+
+  function makeFlake(randomY){
+    var size = Math.random() * 3 + 1;
+    return {
+      x: Math.random() * W,
+      y: randomY ? Math.random() * H : -10,
+      r: size,
+      speed: size * 0.4 + 0.3,
+      wind: Math.random() * 0.6 - 0.3,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: Math.random() * 0.02 + 0.01,
+      opacity: Math.random() * 0.5 + 0.4
+    };
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw accumulated snow on ground
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for(var i = 0; i < cols; i++){
+      var gx = (i / cols) * W;
+      var gy = H - ground[i];
+      if(i === 0) ctx.lineTo(gx, gy);
+      else ctx.lineTo(gx, gy);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soften ground edges
+    ctx.fillStyle = 'rgba(240,240,245,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for(var i = 0; i < cols; i++){
+      var gx = (i / cols) * W;
+      var gy = H - ground[i] + 2;
+      ctx.lineTo(gx, gy);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Draw and update flakes
+    for(var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+
+      // Mouse push
+      var dx = f.x - mouse.x;
+      var dy = f.y - mouse.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if(dist < mouse.r && dist > 0){
+        var force = (mouse.r - dist) / mouse.r * 2;
+        f.x += (dx / dist) * force;
+        f.y += (dy / dist) * force * 0.5;
+      }
+
+      // Wobble
+      f.wobble += f.wobbleSpeed;
+      f.x += Math.sin(f.wobble) * 0.4 + f.wind;
+      f.y += f.speed;
+
+      // Check ground collision
+      var col = Math.floor((f.x / W) * cols);
+      if(col >= 0 && col < cols){
+        var groundY = H - ground[col];
+        if(f.y + f.r >= groundY){
+          // Add to ground pile (max 30px)
+          if(ground[col] < 30){
+            ground[col] += f.r * 0.3;
+            // Smooth neighbors
+            if(col > 0) ground[col-1] = ground[col-1] * 0.7 + ground[col] * 0.3;
+            if(col < cols-1) ground[col+1] = ground[col+1] * 0.7 + ground[col] * 0.3;
+          }
+          flakes[i] = makeFlake(false);
+          continue;
+        }
+      }
+
+      // Reset if off screen
+      if(f.y > H + 10 || f.x < -20 || f.x > W + 20){
+        flakes[i] = makeFlake(false);
+        continue;
+      }
+
+      // Draw flake
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + f.opacity + ')';
+      ctx.fill();
+    }
+
+    // Mouse clears ground snow
+    if(mouse.y > H - 40){
+      var mCol = Math.floor((mouse.x / W) * cols);
+      for(var c = mCol - 3; c <= mCol + 3; c++){
+        if(c >= 0 && c < cols && ground[c] > 0){
+          var pushDist = Math.abs(c - mCol);
+          ground[c] = Math.max(0, ground[c] - (3 - pushDist) * 0.5);
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // Reduce motion preference
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    canvas.style.display = 'none';
+  }
+})();
+</script>
